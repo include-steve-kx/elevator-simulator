@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#03090b" />
+    <meta name="description" content="A deterministic six-car elevator traffic simulation and spatial visualization." />
+    <title>Vertical Transit / Elevator Simulator</title>
+  </head>
+  <body>
+    <main id="app">
+      <div id="scene" aria-label="Interactive 3D elevator simulation"></div>
+      <div class="atmosphere" aria-hidden="true"></div>
+
+      <header class="masthead hud-panel">
+        <div class="eyebrow"><span class="status-dot"></span> SYSTEM ONLINE / VT-06</div>
+        <h1>Vertical<br />Transit</h1>
+        <div class="clock-row"><span>SIM TIME</span><strong id="sim-time">00:00</strong></div>
+      </header>
+
+      <section class="metrics hud-panel" aria-label="System metrics">
+        <div><span>WAITING</span><strong id="metric-waiting">0</strong></div>
+        <div><span>IN TRANSIT</span><strong id="metric-riding">0</strong></div>
+        <div><span>COMPLETED</span><strong id="metric-completed">0</strong></div>
+        <div><span>AVG WAIT</span><strong id="metric-average">0.0s</strong></div>
+      </section>
+
+      <section id="selection-panel" class="selection hud-panel" aria-label="Selected elevator" hidden>
+        <div class="selection-heading">
+          <div><span>TRACKING CAR</span><strong id="car-id">A</strong></div>
+          <button id="overview-top" class="text-button" type="button">RELEASE</button>
+        </div>
+        <div class="car-state-line"><span id="car-state">IDLE</span><i></i><span id="car-direction">HOLD</span></div>
+        <dl>
+          <div><dt>Floor</dt><dd id="car-floor">01</dd></div>
+          <div><dt>Velocity</dt><dd id="car-velocity">0.00 m/s</dd></div>
+          <div><dt>Acceleration</dt><dd id="car-acceleration">0.00 m/s²</dd></div>
+          <div><dt>Load</dt><dd id="car-load">0 / 8</dd></div>
+          <div class="route-row"><dt>Route</dt><dd id="car-route">—</dd></div>
+        </dl>
+      </section>
+
+      <section id="bank-map" class="bank-map hud-panel" aria-label="Elevator bank top-down map">
+        <div class="bank-map-head">
+          <div>
+            <span>BANK TOPOLOGY</span>
+            <strong>LIVE / TOP DOWN</strong>
+          </div>
+          <button id="bank-map-toggle" class="map-toggle" type="button" aria-expanded="true" aria-controls="bank-map-body" aria-label="Collapse elevator bank map">−</button>
+        </div>
+        <div id="bank-map-body" class="bank-map-body">
+          <div class="map-bank map-bank-north" aria-label="North elevator row">
+            <button class="map-car" type="button" data-map-car="A" aria-label="Select elevator A">
+              <span class="map-car-id">A</span><strong class="map-car-floor">01</strong><span class="map-car-motion">STOPPED</span><span class="map-car-load">0/8</span><i></i>
+            </button>
+            <button class="map-car" type="button" data-map-car="B" aria-label="Select elevator B">
+              <span class="map-car-id">B</span><strong class="map-car-floor">01</strong><span class="map-car-motion">STOPPED</span><span class="map-car-load">0/8</span><i></i>
+            </button>
+            <button class="map-car" type="button" data-map-car="C" aria-label="Select elevator C">
+              <span class="map-car-id">C</span><strong class="map-car-floor">01</strong><span class="map-car-motion">STOPPED</span><span class="map-car-load">0/8</span><i></i>
+            </button>
+          </div>
+          <div class="map-corridor" aria-hidden="true"><span>SHARED WAIT ZONE</span><i></i></div>
+          <div class="map-bank map-bank-south" aria-label="South elevator row">
+            <button class="map-car" type="button" data-map-car="D" aria-label="Select elevator D">
+              <span class="map-car-id">D</span><strong class="map-car-floor">01</strong><span class="map-car-motion">STOPPED</span><span class="map-car-load">0/8</span><i></i>
+            </button>
+            <button class="map-car" type="button" data-map-car="E" aria-label="Select elevator E">
+              <span class="map-car-id">E</span><strong class="map-car-floor">01</strong><span class="map-car-motion">STOPPED</span><span class="map-car-load">0/8</span><i></i>
+            </button>
+            <button class="map-car" type="button" data-map-car="F" aria-label="Select elevator F">
+              <span class="map-car-id">F</span><strong class="map-car-floor">01</strong><span class="map-car-motion">STOPPED</span><span class="map-car-load">0/8</span><i></i>
+            </button>
+          </div>
+          <div class="map-legend"><span><i class="legend-up"></i>UP</span><span><i class="legend-down"></i>DOWN</span><span><i class="legend-hold"></i>STOPPED</span></div>
+        </div>
+      </section>
+
+      <nav class="transport hud-panel" aria-label="Simulation controls">
+        <button id="pause" class="icon-button primary" type="button" aria-pressed="false" aria-label="Pause simulation">Ⅱ</button>
+        <label>RATE
+          <select id="time-scale" aria-label="Simulation speed">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+          </select>
+        </label>
+        <label>TRAFFIC
+          <select id="traffic-profile" aria-label="Traffic profile">
+            <option value="balanced">BALANCED</option>
+            <option value="morning">MORNING UP</option>
+            <option value="evening">EVENING DOWN</option>
+            <option value="interfloor">INTERFLOOR</option>
+          </select>
+        </label>
+        <button id="overview" class="text-button" type="button">OVERVIEW</button>
+        <button id="settings-toggle" class="text-button brackets" type="button" aria-expanded="false" aria-controls="settings">PARAMETERS</button>
+      </nav>
+
+      <aside id="settings" class="settings" aria-label="Simulation parameters" aria-hidden="true">
+        <div class="settings-head">
+          <div><span>CONTROL MATRIX</span><h2>Parameters</h2></div>
+          <button id="settings-close" class="icon-button" type="button" aria-label="Close parameters">×</button>
+        </div>
+
+        <form id="parameter-form">
+          <fieldset>
+            <legend>LIVE TRAFFIC</legend>
+            <label class="range-label" for="arrival-rate"><span>ARRIVAL RATE</span><output id="arrival-output">18 / min</output></label>
+            <input id="arrival-rate" type="range" min="0" max="60" step="1" value="18" />
+          </fieldset>
+
+          <fieldset>
+            <legend>EQUIPMENT / APPLIES ON RESTART</legend>
+            <div class="field-grid">
+              <label>SEED<input id="seed" type="number" value="48271" step="1" /></label>
+              <label>CAPACITY<input id="capacity" type="number" value="8" min="1" max="16" step="1" /></label>
+              <label>MAX SPEED<input id="max-speed" type="number" value="1.6" min="0.5" max="3" step="0.1" /><small>m/s</small></label>
+              <label>ACCELERATION<input id="max-acceleration" type="number" value="1" min="0.3" max="1.5" step="0.1" /><small>m/s²</small></label>
+              <label>JERK<input id="max-jerk" type="number" value="1.2" min="0.3" max="2" step="0.1" /><small>m/s³</small></label>
+              <label>DOOR TRAVEL<input id="door-time" type="number" value="2" min="1" max="5" step="0.1" /><small>sec</small></label>
+              <label>DOOR DWELL<input id="door-dwell" type="number" value="2.5" min="0.5" max="10" step="0.5" /><small>sec</small></label>
+            </div>
+            <button id="restart" class="action-button" type="submit">APPLY + RESTART SYSTEM</button>
+          </fieldset>
+
+          <fieldset>
+            <legend>MANUAL PASSENGER</legend>
+            <div class="field-grid two">
+              <label>ORIGIN<input id="manual-origin" type="number" value="1" min="1" max="15" step="1" /></label>
+              <label>DESTINATION<input id="manual-destination" type="number" value="15" min="1" max="15" step="1" /></label>
+            </div>
+            <button id="inject" class="action-button secondary" type="button">INJECT PASSENGER</button>
+            <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+          </fieldset>
+
+          <fieldset>
+            <legend>RENDERING</legend>
+            <label class="switch-row"><span>ENERGY BLOOM</span><input id="bloom" type="checkbox" checked /></label>
+            <label class="switch-row"><span>MOTION TRAILS</span><input id="trails" type="checkbox" checked /></label>
+            <p class="render-hint">CYAN DOTTED WAKE / VISIBLE BEHIND MOVING CARS</p>
+          </fieldset>
+        </form>
+
+        <p class="disclaimer">Behavior is a traffic visualization, not a certified elevator safety model.</p>
+      </aside>
+
+      <div class="floor-key" aria-hidden="true"><span>15</span><i></i><span>01</span></div>
+      <div id="sr-status" class="sr-only" aria-live="polite"></div>
+      <div id="webgl-error" class="webgl-error" role="alert" hidden>WebGL is unavailable. Enable hardware acceleration to view the simulation.</div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

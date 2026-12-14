@@ -1,0 +1,10 @@
+{
+  "name": "elevator",
+  "compatibility_date": "2026-12-14",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "elevator.stevekx.com", "custom_domain": true }
+  ],
+  "assets": { "directory": "./dist" }
+}
