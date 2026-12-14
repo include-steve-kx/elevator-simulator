@@ -44,6 +44,7 @@ describe('ElevatorSystem', () => {
     const config = cloneConfig(DEFAULT_CONFIG);
     config.seed = 9917;
     config.traffic.profile = profile;
+    config.traffic.peoplePerMinute = 18;
     const system = new ElevatorSystem(config);
     run(system, 1800, true);
     const snapshot = system.getSnapshot();
@@ -56,10 +57,12 @@ describe('ElevatorSystem', () => {
     }
   });
 
-  it('stays bounded and safe under saturated traffic', () => {
-    const config = cloneConfig(DEFAULT_CONFIG);
-    config.traffic.peoplePerMinute = 60;
-    const system = new ElevatorSystem(config);
+  it('stays bounded at the maximum arrival rate after a live update and restart', () => {
+    const system = new ElevatorSystem(DEFAULT_CONFIG);
+    system.setPeoplePerMinute(120);
+    system.reset();
+    const config = system.getConfig();
+    expect(config.traffic.peoplePerMinute).toBe(120);
     run(system, 300, true);
     const snapshot = system.getSnapshot();
     expect(snapshot.people.length).toBeLessThan(1000);

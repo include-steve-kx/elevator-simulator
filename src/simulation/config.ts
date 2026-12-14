@@ -26,7 +26,7 @@ export const DEFAULT_CONFIG: SimulationConfig = {
   },
   traffic: {
     profile: 'balanced',
-    peoplePerMinute: 18,
+    peoplePerMinute: 60,
     walkSpeedMps: 1.25,
     boardingHeadwaySeconds: 0.65,
   },
@@ -39,6 +39,11 @@ export function cloneConfig(config: SimulationConfig): SimulationConfig {
     elevator: { ...config.elevator },
     traffic: { ...config.traffic },
   };
+}
+
+export function arrivalRateError(rate: number): string | null {
+  if (Number.isFinite(rate) && rate >= 0 && rate <= 120) return null;
+  return 'Arrival rate must be between 0 and 120 people per minute.';
 }
 
 export function validateConfig(config: SimulationConfig): ValidationResult {
@@ -56,9 +61,8 @@ export function validateConfig(config: SimulationConfig): ValidationResult {
   for (const value of [config.elevator.doorOpenSeconds, config.elevator.doorCloseSeconds, config.elevator.doorDwellSeconds]) {
     if (!Number.isFinite(value) || value <= 0) errors.push('Door timings must be finite and positive.');
   }
-  if (!Number.isFinite(config.traffic.peoplePerMinute) || config.traffic.peoplePerMinute < 0 || config.traffic.peoplePerMinute > 60) {
-    errors.push('Arrival rate must be between 0 and 60 people per minute.');
-  }
+  const trafficError = arrivalRateError(config.traffic.peoplePerMinute);
+  if (trafficError) errors.push(trafficError);
   for (const car of config.cars) {
     if (car.idleFloor < 1 || car.idleFloor > config.floors) errors.push(`Idle floor for car ${car.id} is invalid.`);
   }

@@ -1,4 +1,4 @@
-import { cloneConfig, validateConfig } from './config';
+import { arrivalRateError, cloneConfig, validateConfig } from './config';
 import { estimateTravelSeconds, SCurveProfile } from './motion';
 import { SeededRandom } from './rng';
 import type {
@@ -184,7 +184,8 @@ export class ElevatorSystem {
   }
 
   setPeoplePerMinute(rate: number): void {
-    if (!Number.isFinite(rate) || rate < 0 || rate > 60) throw new Error('Arrival rate must be between 0 and 60.');
+    const error = arrivalRateError(rate);
+    if (error) throw new Error(error);
     this.config.traffic.peoplePerMinute = rate;
     if (!Number.isFinite(this.arrivalCountdown)) this.arrivalCountdown = this.nextArrivalDelay();
   }

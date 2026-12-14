@@ -15,6 +15,16 @@ test('loads the simulator and operates primary controls', async ({ page }) => {
 
   await page.getByRole('button', { name: 'PARAMETERS' }).click();
   await expect(page.getByRole('heading', { name: 'Parameters' })).toBeVisible();
+  const arrival = page.locator('#arrival-rate');
+  const arrivalOutput = page.locator('#arrival-output');
+  await expect(arrival).toHaveValue('60');
+  await expect(arrivalOutput).toHaveText('60 / min');
+  await arrival.press('Home');
+  await expect(arrivalOutput).toHaveText('0 / min');
+  await arrival.press('End');
+  await expect(arrivalOutput).toHaveText('120 / min');
+  await page.getByRole('button', { name: 'APPLY + RESTART SYSTEM' }).click();
+  await expect(page.locator('#form-message')).toContainText('System restarted');
   await expect(page.getByText('CYAN DOTTED WAKE / VISIBLE BEHIND MOVING CARS')).toBeVisible();
   await page.locator('#trails').uncheck();
   await expect(page.locator('#trails')).not.toBeChecked();
